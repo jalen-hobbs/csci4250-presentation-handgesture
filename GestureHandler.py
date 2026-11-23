@@ -6,7 +6,7 @@ import math
 
 CAMERA_INDEX = 0
 MODEL_PATH = "hand_landmarker.task"
-
+#video resolution.  I might raise this value if it doesn't affect the ability to read gestures
 VIDEO_X = 960
 VIDEO_Y = 540
 
@@ -115,6 +115,7 @@ def main():
                         )
 #Code needs to be added for hand swiping.  Swipping rigt will change powerpoint to next slide. Swipping left will go to previous slide
 #Point gesture works for starting a video but the only issue is that it will also change the slide so I will probably change the pyautogui.click to some other key
+#pointer also activates immediatly which could cause problems so I will add a time delay similar to whats in the fist gesture section
                     if (
                         gesture == "point"
                         and not pointing
@@ -132,7 +133,7 @@ def main():
                         and 0.25 <= y <= 0.75
                     )
 #This method also works correctly.  Holding up a fist in the center of the screen for a couple of seconds will close the powerpoint.
-#This gesture probably needs the extra sep of being in the middle so that the powerpoint doesn't just randomly close
+#This gesture probably needs the extra step of being in the middle so that the powerpoint doesn't just randomly close
                     if gesture == "fist" and in_center:
                         if fist_start is None:
                             fist_start = now
@@ -148,7 +149,7 @@ def main():
                     else:
                         fist_start = None
                         fist_done = False
-#Next slide and previous sl
+#this feature works right now but there isn't any code for next slide/previous slide. point and fist work fine
                     if gesture == "open":
                         status = status if status in (
                             "NEXT SLIDE", "PREVIOUS SLIDE"
@@ -165,7 +166,7 @@ def main():
                     fist_done = False
                     pointing = False
 
-                #
+            
                 cv2.putText(
                     frame, "Gesture: " + gesture,
                     (10, 30), cv2.FONT_HERSHEY_SIMPLEX,
