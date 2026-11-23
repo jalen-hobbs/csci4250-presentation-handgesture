@@ -21,7 +21,7 @@ zone_start = None
 active_zone = None
 
 pyautogui.FAILSAFE = True
-#Google's hand landmarks detection. hand_landmark.task file is needed for mediapipe to run
+# Google's hand landmarks detection. hand_landmark.task file is needed for mediapipe to run
 BaseOptions = mp.tasks.BaseOptions
 HandLandmarker = mp.tasks.vision.HandLandmarker
 HandLandmarkerOptions = mp.tasks.vision.HandLandmarkerOptions
@@ -93,7 +93,7 @@ def main():
                 timestamp = int(
                     (time.monotonic() - start_time) * 1000
                 )
-
+                # Check to make sure no two timestamps are the same. (Runtime Error)
                 if timestamp <= previous_time:
                     timestamp = previous_time + 1
 
@@ -125,7 +125,6 @@ def main():
                         and now - last_action >= COOLDOWN
                     ):
                         pyautogui.click(VIDEO_X, VIDEO_Y)
-                        #pyautogui.PAUSE=5
                         status = "VIDEO CLICK"
                         last_action = now
 
