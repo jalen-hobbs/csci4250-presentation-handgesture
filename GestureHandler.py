@@ -11,7 +11,7 @@ VIDEO_X = 960
 VIDEO_Y = 540
 
 SWIPE_DISTANCE = 0.12
-COOLDOWN = 1.0
+COOLDOWN = 5.0
 FIST_HOLD = 2.0
 HOLD_SECONDS = 2
 LEFT_ZONE = 0.30
@@ -21,7 +21,7 @@ zone_start = None
 active_zone = None
 
 pyautogui.FAILSAFE = True
-#Google's hand landmarks detection. hand_landmark.task file is needed for mediapipe to run
+# Google's hand landmarks detection. hand_landmark.task file is needed for mediapipe to run
 BaseOptions = mp.tasks.BaseOptions
 HandLandmarker = mp.tasks.vision.HandLandmarker
 HandLandmarkerOptions = mp.tasks.vision.HandLandmarkerOptions
@@ -69,7 +69,7 @@ def main():
     )
 
     previous_x = None
-    previous_time = None
+    previous_time = -1
     last_action = 0
     fist_start = None
     fist_done = False
@@ -93,8 +93,12 @@ def main():
                 timestamp = int(
                     (time.monotonic() - start_time) * 1000
                 )
+                # Check to make sure no two timestamps are the same. (Runtime Error)
+                if timestamp <= previous_time:
+                    timestamp = previous_time + 1
 
                 result = detector.detect_for_video(image, timestamp)
+                previous_time = timestamp
                 status = "Show your hand"
                 gesture = "none"
 
@@ -113,7 +117,7 @@ def main():
                         cv2.circle(
                             frame, (px, py), 4, (0, 255, 0), -1
                         )
-#Code needs to be added for hand swiping.  Swipping rigt will change powerpoint to next slide. Swipping left will go to previous slide
+#Code needs to be added for hand swiping.  Swipping right will change powerpoint to next slide. Swipping left will go to previous slide
 #Point gesture works for starting a video but the only issue is that it will also change the slide so I will probably change the pyautogui.click to some other key
 #pointer also activates immediatly which could cause problems so I will add a time delay similar to whats in the fist gesture section
                     if (
@@ -122,7 +126,6 @@ def main():
                         and now - last_action >= COOLDOWN
                     ):
                         pyautogui.click(VIDEO_X, VIDEO_Y)
-                        pyautogui.PAUSE=5
                         status = "VIDEO CLICK"
                         last_action = now
 
@@ -161,7 +164,6 @@ def main():
 
                 else:
                     previous_x = None
-                    previous_time = None
                     fist_start = None
                     fist_done = False
                     pointing = False
@@ -172,6 +174,10 @@ def main():
                     (10, 30), cv2.FONT_HERSHEY_SIMPLEX,
                     0.7, (0, 255, 0), 2
                 )
+
+                if gesture != "none":
+                    print(gesture)
+
                 cv2.putText(
                     frame, status, (10, 65),
                     cv2.FONT_HERSHEY_SIMPLEX,
